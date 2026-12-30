@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VP HOME</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#7a3cf0">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="VP HOME is a mobile-style money book with opening and closing balances. It keeps your own salary and spending separate from money belonging to a brother or anyone else you add, and has notes that convert Tanglish to Tamil.">
+<style>
+:root{--bg:#f2f5f3;--card:#fff;--ink:#17231d;--mute:#64716a;--line:#dde4e0;--main:#0f6b4f;--on:#fff;--in:#12784a;--out:#b23b2e}
+@media (prefers-color-scheme:dark){:root{--bg:#101512;--card:#1a221d;--ink:#e8efeb;--mute:#96a69d;--line:#2b372f;--main:#5fc9a0;--on:#08231a;--in:#6fd39c;--out:#ff9082}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Noto Sans Tamil",sans-serif}
+main{max-width:460px;margin:auto;padding:12px 12px 90px}
+h1{margin:4px 0 8px;font-size:22px;color:var(--main)}
+button,input,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px}
+button{cursor:pointer}button:disabled{opacity:.5;cursor:default}
+.go{background:var(--main);color:var(--on);border-color:var(--main);font-weight:700}
+input,textarea,select{width:100%;margin-top:6px}
+select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}.chips button{white-space:nowrap;border-radius:99px;padding:6px 14px}
+.sel{background:var(--main);color:var(--on);border-color:var(--main)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.sum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.sum b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+small,.mute{color:var(--mute)}.in{color:var(--in)}.out{color:var(--out)}
+.item{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:9px 0;background:none}
+.item span:first-child{overflow-wrap:anywhere;white-space:pre-wrap}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}nav button{flex:1}
+[hidden]{display:none!important}
+.dbx{position:relative}.dbx span{position:absolute;right:12px;top:17px}.dbx #date{position:absolute;inset:6px 0 0;margin:0;height:calc(100% - 6px);opacity:0}
+p.note{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 8px}
+body{background:linear-gradient(160deg,#ffe3f1,#e4e9ff 45%,#dcfbef) fixed}
+h1{font-size:30px;font-weight:800;background:linear-gradient(90deg,#e0338a,#7a3cf0,#0a8fd6,#e0338a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s linear infinite}
+@keyframes flow{to{background-position:300% 0}}
+.go,.sel{background:linear-gradient(100deg,#7a3cf0,#e0338a);color:#fff;border-color:transparent}
+button{transition:transform .15s}button:active{transform:scale(.94)}
+.sum div{border:0;color:#fff;box-shadow:0 6px 16px #0002}.sum small,.sum b{color:#fff}
+.sum div:nth-child(1){background:linear-gradient(135deg,#2563eb,#0e7490)}
+.sum div:nth-child(2){background:linear-gradient(135deg,#047857,#0f766e)}
+.sum div:nth-child(3){background:linear-gradient(135deg,#dc2660,#c2410c)}
+.sum div:nth-child(4){background:linear-gradient(135deg,#7c3aed,#a21caf)}
+.card{border-left:5px solid #7a3cf0;box-shadow:0 4px 14px #0001}
+#days .card:nth-child(3n+2){border-left-color:#e0338a}#days .card:nth-child(3n){border-left-color:#0a8fd6}
+.pop{animation:pop .45s ease both}@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}}
+.coin{position:fixed;top:-30px;font-size:24px;pointer-events:none;z-index:9;animation:fall 1.3s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
+.bar{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px}.bar span:first-child{width:32px}.bar span:last-child{min-width:68px;text-align:right}
+.bar div{flex:1;height:14px;border-radius:9px;background:var(--line)}.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#7a3cf0,#e0338a);transition:width .6s}
+nav button{font-size:14px;padding:10px 4px}
+@media (prefers-color-scheme:dark){body{background:linear-gradient(160deg,#2a1226,#141a38 45%,#0c2a22) fixed}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.coin{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>VP HOME</h1>
+<div id="status" class="mute">Loading...</div>
+
+<section id="dash">
+  <div id="dbox"></div>
+  <div class="card">
+    <b>Export</b>
+    <select id="xwho" aria-label="Section"></select>
+    <select id="xperiod" aria-label="Period"><option value="month">One month</option><option value="all">All months</option></select>
+    <input id="xm" type="month" aria-label="Month">
+    <input id="xmonth" type="hidden">
+    <div class="row" style="margin-top:8px"><button id="xpdf" class="go">📄 PDF</button><button id="xxls" class="go">📗 Excel</button></div>
+    <div id="xmsg" class="mute" role="status"></div>
+  </div>
+</section>
+
+<section id="money" hidden>
+  <div class="chips" id="people"></div>
+  <div class="row" id="addPersonRow" hidden><input id="pname" placeholder="Name" maxlength="30"><button id="psave" class="go" style="flex:0 0 auto">Add</button></div>
+  <div class="row" id="monthRow" style="margin-top:6px"><button id="prev" style="flex:0 0 52px" aria-label="Previous month">◀</button><b id="month" style="text-align:center"></b><button id="next" style="flex:0 0 52px" aria-label="Next month">▶</button></div>
+  <div class="sum">
+    <div id="openBox"><small>Opening</small><b id="sOpen"></b></div>
+    <div><small id="lIn"></small><b id="sIn" class="in"></b></div>
+    <div><small>Spent</small><b id="sOut" class="out"></b></div>
+    <div id="closeBox"><small>Closing balance</small><b id="sClose"></b></div>
+  </div>
+  <div class="card">
+    <div class="row"><button id="tIn"></button><button id="tOut">Expense</button></div>
+    <input id="amt" type="number" inputmode="decimal" min="0" step="any" placeholder="Amount ₹">
+    <div class="dbx"><input id="dshow" readonly tabindex="-1" aria-hidden="true"><span>📅</span><input id="date" type="date" aria-label="Date"></div>
+    <select id="cat" aria-label="Category"><option value="">Select category</option><option>Petrol</option><option>Food</option><option>Grocery</option><option>Bike</option><option>Meat</option><option>Hospital</option><option>Rent</option><option>EB bill</option><option>Mobile recharge</option><option>Travel</option><option>Other</option></select>
+    <textarea id="what" rows="3" maxlength="1000" placeholder="Note (optional)"></textarea>
+    <div class="row" style="margin-top:6px" hidden><button id="tamil">Translate to Tamil</button><button id="undo" hidden>Undo</button></div>
+    <div class="row" style="margin-top:8px"><button id="save" class="go">Save</button><button id="cancel" hidden>Cancel</button><button id="del" class="out" hidden>Delete</button></div>
+    <div id="msg" class="mute" role="status"></div>
+  </div>
+  <div id="days"></div>
+  <div id="nlist"></div>
+</section>
+
+</main>
+<nav><button id="nDash" class="sel">📊 Dashboard</button><button id="nMoney">💰 Money</button></nav>
+
+<script>
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const rs=n=>(n<0?'-':'')+'₹'+Math.abs(Math.round(n*100)/100).toLocaleString('en-IN');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const monthName=m=>new Date(m+'-01T12:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+
+let docs={},col=null,ready=false,who='me',month=today().slice(0,7),type='out',editing=null,delArmed=false,sample=null,before=null;
+const LS='vphome';
+const items=id=>Object.entries(docs[id]?.items||{}).filter(([,v])=>v).map(([k,v])=>({...v,id:k}));
+const nameOf=(id,d)=>docs.people?.items?.[id]?.name||d;
+const people=()=>[{id:'me',name:nameOf('me','My money')},{id:'fund',name:nameOf('fund','Lump sum')},{id:'thambi',name:nameOf('thambi','User 2')},...items('people').filter(p=>!['me','fund','thambi'].includes(p.id)).sort((a,b)=>a.at-b.at)];
+let renaming=false;
+const entries=()=>Object.keys(docs).filter(k=>k.startsWith('m-')).flatMap(items).filter(e=>e.who===who);
+
+/* one write at a time; merge a single item into its document */
+let chain=Promise.resolve();
+function put(docId,itemId,value){
+  const run=chain.then(async()=>{
+    const next={items:{...(docs[docId]?.items||{}),[itemId]:value}};
+    if(col){
+      if(docs[docId]) await col.doc(docId).update({items:{[itemId]:value}});
+      else await col.doc(docId).set(next);
+      docs[docId]=next;
+    }else{
+      const all={...docs,[docId]:next};
+      localStorage.setItem(LS,JSON.stringify(all));
+      docs=all;
+    }
+    render();
+  });
+  chain=run.catch(()=>{});
+  return run;
+}
+
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+
+function render(){
+  const chips=$('people');chips.replaceChildren();
+  for(const p of people()){const b=el('button',p.name,p.id===who?'sel':'');b.onclick=()=>{who=p.id;$('addPersonRow').hidden=true;reset();render();pop()};chips.append(b)}
+  const add=el('button','+ Add user');add.onclick=()=>nameBox(false);
+  const ren=el('button','✏️ Set name');ren.onclick=()=>nameBox(true);chips.append(add,ren);
+  const fund=who==='fund',mine=who==='me';
+  const inName=mine?'Salary / Income':fund?'Amount added':'Received';
+  $('lIn').textContent=inName;$('tIn').textContent=mine?'Salary / Income':fund?'Add amount':'Money received';
+  $('cat').hidden=type==='in';$('tIn').className=type==='in'?'sel':'';$('tOut').className=type==='out'?'sel':'';
+  $('month').textContent=monthName(month);
+  const sign=e=>e.type==='in'?e.amt:-e.amt;
+  const all=entries();
+  $('monthRow').hidden=$('openBox').hidden=fund;
+  $('closeBox').style.gridColumn=fund?'1/-1':'';
+  $('closeBox').querySelector('small').textContent=fund?'Balance left':'Closing balance';
+  const open=fund?0:all.filter(e=>e.date.slice(0,7)<month).reduce((s,e)=>s+sign(e),0);
+  const cur=all.filter(e=>fund||e.date.slice(0,7)===month).sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at);
+  const tot=t=>cur.filter(e=>e.type===t).reduce((s,e)=>s+e.amt,0);
+  $('sOpen').textContent=rs(open);$('sIn').textContent=rs(tot('in'));$('sOut').textContent=rs(tot('out'));$('sClose').textContent=rs(open+tot('in')-tot('out'));
+  const box=$('days');box.replaceChildren();
+  let bal=open;const cards=[];
+  for(const d of [...new Set(cur.map(e=>e.date))]){
+    const list=cur.filter(e=>e.date===d),card=el('div',undefined,'card');
+    const start=bal;bal+=list.reduce((s,e)=>s+sign(e),0);
+    card.append(el('b',dmy(d)+' ('+new Date(d+'T12:00').toLocaleDateString('en-IN',{weekday:'short'})+')'));
+    card.append(el('div','Opening '+rs(start)+'  →  Closing '+rs(bal),'mute'));
+    for(const e of list){
+      const b=el('button',undefined,'item');
+      b.append(el('span',[e.cat,e.what].filter(Boolean).join(' - ')||(e.type==='in'?inName:'Expense')),el('span',(e.type==='in'?'+':'−')+rs(e.amt),e.type));
+      b.onclick=()=>edit(e);card.append(b);
+    }
+    cards.unshift(card);
+  }
+  box.append(...cards);
+  if(!cur.length)box.append(el('p',fund?'Add your amount first (for example 100000), then record expenses from it.':'No entries this month. Enter an amount above and tap Save.','mute'));
+
+  dashboard();
+  const nl=$('nlist');nl.replaceChildren();
+  if(items('notes').length)nl.append(el('p','Old notes','mute'));
+  for(const n of items('notes').sort((a,b)=>b.at-a.at)){
+    const c=el('div',undefined,'card'),x=el('button','Delete');
+    x.onclick=()=>{if(x.dataset.sure)put('notes',n.id,null).catch(()=>$('msg').textContent='Could not delete.');else{x.dataset.sure=1;x.textContent='Confirm delete?'}};
+    c.append(el('p',n.text,'note'),el('small',new Date(n.at).toLocaleDateString('en-GB').replace(/\//g,'-')+' '),x);nl.append(c);
+  }
+  for(const id of ['save','psave','del'])$(id).disabled=!ready;
+}
+
+function dashboard(){
+  const box=$('dbox');box.replaceChildren();
+  const every=Object.keys(docs).filter(k=>k.startsWith('m-')).flatMap(items);
+  const add=l=>l.reduce((s,e)=>s+(e.type==='in'?e.amt:-e.amt),0),total=l=>l.reduce((s,e)=>s+e.amt,0);
+  const own=every.filter(e=>e.who==='me'||e.who==='fund'),now=today().slice(0,7);
+  const grid=el('div',undefined,'sum');
+  const tile=(label,val)=>{const d=el('div');d.append(el('small',label),el('b',rs(val)));grid.append(d)};
+  tile('My balance',add(own));
+  tile('Spent today',total(own.filter(e=>e.type==='out'&&e.date===today())));
+  tile('Spent this month',total(own.filter(e=>e.type==='out'&&e.date.slice(0,7)===now)));
+  tile('Lump sum left',add(every.filter(e=>e.who==='fund')));
+  box.append(grid);
+  const acc=el('div',undefined,'card');acc.append(el('b','Balances (tap to open)'));
+  for(const p of people()){
+    const b=el('button',undefined,'item');b.append(el('span',p.name),el('span',rs(add(every.filter(e=>e.who===p.id)))));
+    b.onclick=()=>{who=p.id;month=now;reset();tab('money');render();pop()};acc.append(b);
+  }
+  const chart=el('div',undefined,'card');chart.append(el('b','My spending, last 6 months'));
+  const months=[...Array(6)].map((_,i)=>{const d=new Date(now+'-01T12:00');d.setMonth(d.getMonth()-5+i);return d.getFullYear()+'-'+pad(d.getMonth()+1)});
+  const vals=months.map(m=>total(own.filter(e=>e.type==='out'&&e.date.slice(0,7)===m))),max=Math.max(1,...vals);
+  months.forEach((m,i)=>{
+    const row=el('div',undefined,'bar'),track=el('div'),fill=el('i');
+    fill.style.width=vals[i]/max*100+'%';track.append(fill);
+    row.append(el('span',new Date(m+'-01T12:00').toLocaleDateString('en-IN',{month:'short'})),track,el('span',rs(vals[i])));chart.append(row);
+  });
+  box.append(acc,chart);
+  const sel=$('xwho'),keep=sel.value||'all';
+  sel.replaceChildren(...[{id:'all',name:'All sections'},...people()].map(p=>{const o=el('option',p.name);o.value=p.id;return o}));
+  sel.value=keep;
+}
+
+const dmy=d=>d?d.split('-').reverse().join('-'):'DD-MM-YYYY';
+const showDate=()=>{$('dshow').value=dmy($('date').value)};
+$('date').oninput=$('date').onchange=showDate;
+$('date').onclick=()=>{try{$('date').showPicker()}catch(x){}};
+
+function reset(){editing=null;delArmed=false;$('amt').value='';$('what').value='';$('cat').value='';$('date').value=today();showDate();$('undo').hidden=true;$('cancel').hidden=$('del').hidden=true;$('del').textContent='Delete';$('save').textContent='Save';$('msg').textContent=''}
+function edit(e){reset();editing=e;type=e.type;$('amt').value=e.amt;$('what').value=e.what;$('cat').value=e.cat||'';$('date').value=e.date;showDate();$('cancel').hidden=$('del').hidden=false;$('save').textContent='Update';render();$('amt').scrollIntoView({block:'center'})}
+
+$('tIn').onclick=()=>{type='in';render()};
+$('tOut').onclick=()=>{type='out';render()};
+function shift(n){setTimeout(pop);const d=new Date(month+'-01T12:00');d.setMonth(d.getMonth()+n);month=d.getFullYear()+'-'+pad(d.getMonth()+1);reset();render()}
+$('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);
+$('cancel').onclick=()=>{reset();render()};
+
+$('save').onclick=async()=>{
+  const amt=Number($('amt').value),date=$('date').value;
+  if(!(amt>0)||!date){$('msg').textContent='Enter both amount and date.';return}
+  const old=editing,id=old?old.id:uid();
+  const e={who,type,amt,date,cat:type==='out'?$('cat').value:'',what:$('what').value.trim(),at:old?old.at:Date.now()};
+  $('save').disabled=true;
+  try{
+    const to='m-'+date.slice(0,7);
+    await put(to,id,e);
+    if(old&&old.date.slice(0,7)!==date.slice(0,7))await put('m-'+old.date.slice(0,7),id,null);
+    month=date.slice(0,7);reset();$('msg').textContent='Saved ✓';coins();pop();
+  }catch(x){$('msg').textContent='Not saved. Check your internet and try again.'}
+  render();
+};
+$('del').onclick=async()=>{
+  if(!delArmed){delArmed=true;$('del').textContent='Confirm?';return}
+  try{await put('m-'+editing.date.slice(0,7),editing.id,null);reset()}catch(x){$('msg').textContent='Could not delete.'}
+  render();
+};
+$('psave').onclick=async()=>{
+  const name=$('pname').value.trim();if(!name)return;
+  const id=renaming?who:uid();
+  try{await put('people',id,{name,at:docs.people?.items?.[id]?.at||Date.now()});who=id;$('pname').value='';$('addPersonRow').hidden=true;reset();render()}catch(x){$('status').textContent='Could not save the name.'}
+};
+
+function nameBox(ren){
+  renaming=ren;$('addPersonRow').hidden=false;$('psave').textContent=ren?'Save name':'Add';
+  $('pname').value=ren?people().find(p=>p.id===who).name:'';$('pname').focus();
+}
+function pop(){for(const e of [...document.querySelectorAll('.sum>div'),$('days')]){e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}}
+function coins(){
+  for(let i=0;i<14;i++){const c=el('span',['🪙','✨','💰','🎉'][i%4],'coin');c.style.left=Math.random()*92+'vw';c.style.animationDelay=Math.random()*.3+'s';document.body.append(c);setTimeout(()=>c.remove(),1700)}
+}
+function tab(n){for(const [id,b] of [['dash','nDash'],['money','nMoney']]){$(id).hidden=id!==n;$(b).className=id===n?'sel':''}}
+$('nDash').onclick=()=>tab('dash');$('nMoney').onclick=()=>tab('money');
+$('tamil').onclick=async()=>{
+  const text=$('what').value.trim(),msg=$('msg');
+  if(!text){msg.textContent='Type your details first.';return}
+  if(!sample){msg.textContent='Translation is not available here. Open the app link while signed in to Claude.';return}
+  $('tamil').disabled=$('save').disabled=true;msg.textContent='Translating...';
+  const typed=$('what').value;
+  try{
+    const out=await sample('Convert this Tanglish (Tamil written in English letters) or English note into Tamil script. Keep the meaning, numbers, names and line breaks. Reply with only the Tamil text, nothing else.\n\n'+text,{modelTier:'default'});
+    if($('what').value===typed){before=typed;$('what').value=out.text.trim();$('undo').hidden=false}
+    msg.textContent='';
+  }catch(x){msg.textContent='Could not translate. Try again shortly.'}
+  $('tamil').disabled=false;$('save').disabled=!ready;
+};
+$('undo').onclick=()=>{$('what').value=before;$('undo').hidden=true};
+
+function local(msg){
+  col=null;
+  try{docs=JSON.parse(localStorage.getItem(LS))||{}}catch(x){docs={}}
+  ready=true;$('status').textContent=msg;render();
+}
+/* export: xlsx (stored zip) and pdf (canvas pages, so Tamil text prints correctly) */
+let downloads=null;
+const enc=new TextEncoder();
+const CRC=[...Array(256)].map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
+const crc=b=>{let c=-1;for(const x of b)c=CRC[(c^x)&255]^(c>>>8);return (c^-1)>>>0};
+const le=(v,n)=>[...Array(n)].map((_,i)=>v>>>8*i&255);
+function zip(files){
+  const out=[],dir=[];let off=0,dlen=0;
+  for(const [name,text] of files){
+    const n=enc.encode(name),d=enc.encode(text);
+    const meta=[...le(20,2),...le(0x800,2),...le(0,2),...le(0,2),...le(33,2),...le(crc(d),4),...le(d.length,4),...le(d.length,4),...le(n.length,2),0,0];
+    const head=new Uint8Array([80,75,3,4,...meta]);
+    const c=new Uint8Array([80,75,1,2,20,0,...meta,0,0,0,0,0,0,0,0,0,0,...le(off,4)]);
+    out.push(head,n,d);dir.push(c,n);off+=head.length+n.length+d.length;dlen+=c.length+n.length;
+  }
+  const end=new Uint8Array([80,75,5,6,0,0,0,0,...le(files.length,2),...le(files.length,2),...le(dlen,4),...le(off,4),0,0]);
+  return new Blob([...out,...dir,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+const xml=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function xlsx(rows){
+  const sheet=rows.map(r=>'<row>'+r.map(v=>typeof v==='number'?'<c><v>'+v+'</v></c>':'<c t="inlineStr"><is><t xml:space="preserve">'+xml(v)+'</t></is></c>').join('')+'</row>').join('');
+  const H='<?xml version="1.0" encoding="UTF-8"?>',R='http://schemas.openxmlformats.org/',O=R+'officeDocument/2006/relationships';
+  return zip([
+    ['[Content_Types].xml',H+'<Types xmlns="'+R+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
+    ['_rels/.rels',H+'<Relationships xmlns="'+R+'package/2006/relationships"><Relationship Id="rId1" Type="'+O+'/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml',H+'<workbook xmlns="'+R+'spreadsheetml/2006/main" xmlns:r="'+O+'"><sheets><sheet name="VP HOME" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+    ['xl/_rels/workbook.xml.rels',H+'<Relationships xmlns="'+R+'package/2006/relationships"><Relationship Id="rId1" Type="'+O+'/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
+    ['xl/worksheets/sheet1.xml',H+'<worksheet xmlns="'+R+'spreadsheetml/2006/main"><cols><col min="1" max="1" width="14" customWidth="1"/><col min="2" max="2" width="18" customWidth="1"/><col min="3" max="3" width="34" customWidth="1"/><col min="4" max="6" width="14" customWidth="1"/></cols><sheetData>'+sheet+'</sheetData></worksheet>']
+  ]);
+}
+function pdf(title,rows){
+  const W=1240,H=1754,pages=[];let c,g,y;
+  const X=[60,230,470,900,1040,1180];
+  const fit=(t,w)=>{t=String(t);if(g.measureText(t).width<=w)return t;const a=Array.from(t);while(a.length&&g.measureText(a.join('')+'…').width>w)a.pop();return a.join('')+'…'};
+  const line=(r,bold)=>{
+    g.font=(bold?'bold ':'')+'22px system-ui,"Noto Sans Tamil",sans-serif';
+    r.forEach((v,i)=>{const right=i>2;g.textAlign=right?'right':'left';const t=typeof v==='number'?v.toLocaleString('en-IN'):v;g.fillText(fit(t,right?128:i===2?300:X[i+1]-X[i]-12),X[i],y)});
+    y+=38;
+  };
+  const page=()=>{
+    c=document.createElement('canvas');c.width=W;c.height=H;g=c.getContext('2d');pages.push(c);
+    g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#000';g.textAlign='left';g.font='bold 34px system-ui,sans-serif';g.fillText(title,60,80);
+    y=140;line(rows[0],true);g.fillRect(60,y-28,1120,2);y+=8;
+  };
+  page();
+  for(const r of rows.slice(1)){if(y>H-60)page();line(r)}
+  const parts=[],offs=[];let len=0;
+  const put=p=>{const b=typeof p==='string'?enc.encode(p):p;parts.push(b);len+=b.length};
+  const obj=(n,body,stream)=>{offs[n]=len;put(n+' 0 obj\n'+body+'\n');if(stream){put('stream\n');put(stream);put('\nendstream\n')}put('endobj\n')};
+  put('%PDF-1.4\n');
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>');
+  pages.forEach((cv,i)=>{
+    const n=3+i*3,jpg=Uint8Array.from(atob(cv.toDataURL('image/jpeg',.9).split(',')[1]),ch=>ch.charCodeAt(0)),draw='q 595 0 0 842 0 0 cm /I Do Q';
+    obj(n,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /I '+(n+2)+' 0 R >> >> /Contents '+(n+1)+' 0 R >>');
+    obj(n+1,'<< /Length '+draw.length+' >>',draw);
+    obj(n+2,'<< /Type /XObject /Subtype /Image /Width '+W+' /Height '+H+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>',jpg);
+  });
+  const start=len,count=3+pages.length*3;
+  put('xref\n0 '+count+'\n0000000000 65535 f \n'+offs.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+count+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
+  return new Blob(parts,{type:'application/pdf'});
+}
+/* one section or all; balance runs separately for each section */
+function report(acc,period){
+  const every=Object.keys(docs).filter(k=>k.startsWith('m-')).flatMap(items);
+  const rows=[['Date','Section','Details','Received','Spent','Balance']];
+  let tin=0,tout=0,count=0;
+  for(const p of people().filter(p=>acc==='all'||p.id===acc)){
+    const list=every.filter(e=>e.who===p.id).sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at);
+    let bal=0,opened=false;
+    for(const e of list){
+      const inRange=!period||e.date.slice(0,7)===period;
+      if(period&&e.date.slice(0,7)>period)break;
+      if(inRange&&!opened){opened=true;if(period)rows.push(['',p.name,'Opening balance','','',bal])}
+      bal+=e.type==='in'?e.amt:-e.amt;
+      if(!inRange)continue;
+      count++;if(e.type==='in')tin+=e.amt;else tout+=e.amt;
+      rows.push([dmy(e.date),p.name,[e.cat,e.what].filter(Boolean).join(' - ')||(e.type==='in'?'Received':'Expense'),e.type==='in'?e.amt:'',e.type==='out'?e.amt:'',Math.round(bal*100)/100]);
+    }
+  }
+  rows.push(['','','Total',Math.round(tin*100)/100,Math.round(tout*100)/100,'']);
+  return {rows,count};
+}
+async function exportFile(kind){
+  const acc=$('xwho').value,period=$('xmonth').value,msg=$('xmsg');
+  if(!ready){msg.textContent='Data is still loading.';return}
+  const {rows,count}=report(acc,period);
+  if(!count){msg.textContent='No entries for this choice.';return}
+  if(!downloads){msg.textContent='Download is not available here. Open the app link while signed in.';return}
+  const title='VP HOME - '+(period?monthName(period):'All months');
+  try{
+    await downloads.save({filename:'VP HOME '+(period||'all')+'.'+kind,data:kind==='pdf'?pdf(title,rows):xlsx(rows)});
+    msg.textContent='File ready ✓';
+  }catch(x){msg.textContent='Not downloaded. Please try again.'}
+}
+
+function period(){const all=$('xperiod').value==='all';$('xm').hidden=all;$('xmonth').value=all?'':($('xm').value||today().slice(0,7))}
+$('xm').value=today().slice(0,7);period();
+$('xperiod').onchange=$('xm').onchange=period;
+$('xpdf').onclick=()=>exportFile('pdf');$('xxls').onclick=()=>exportFile('xlsx');
+
+async function start(){
+  reset();render();
+  if(!window.claude?.use){local('Saved on this phone.');return}
+  const [db,user,s,dl]=await Promise.all(['db','user','sample','downloads'].map(n=>window.claude.use(n)));
+  sample=s;downloads=dl;
+  const id=user?await user.id():null;
+  if(!db||!id){local('Saved in this browser only.');return}
+  col=db.collection('data/users/'+id);
+  const timer=setTimeout(()=>$('status').textContent='Still loading. Check your internet.',10000);
+  col.onSnapshot(q=>{
+    docs=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));
+    if(!q.metadata.fromCache){ready=true;clearTimeout(timer);$('status').textContent=''}
+    render();
+  },()=>{clearTimeout(timer);ready=false;$('status').textContent='Could not load data. Reopen the page.';render()});
+}
+downloads={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}};
+navigator.storage?.persist?.();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+start();
+</script>
+</body>
+</html>
